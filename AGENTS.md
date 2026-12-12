@@ -32,6 +32,7 @@ Rules:
 - Treat all vendored code as untrusted. Never modify it in place; FinX behavior is changed by what is exposed, not by editing upstream files.
 - Exposed set is decided only by `scripts/build_marketplace.py`. Plugins: `finx-research` (no orders), `finx-options` (theoretical options math, no orders; not for MVP use), `finx-alpaca-paper` (**can submit paper orders**, opt-in, not linked by default).
 - Excluded (do not link or use): shorting/non-equity (`parabolic-short-trade-planner`, `pair-trade-screener`, `futures-position-sizer`, `crypto-regime-analyzer`, `fxmacrodata-calendar`, `mt5-robot-tester`); same-name overlap with FinX gates (`position-sizer`, `pre-trade-discipline-gate`, `drawdown-circuit-breaker`, which are advisory upstream and are NOT the FinX gateway); broker-key/order-adjacent (`portfolio-manager`, `vcp-intraday-entry`); dynamic execution (`trader-memory-core`, `edge-hint-extractor`, `skill-idea-miner`, `dual-axis-skill-reviewer`, `finviz-screener`); authoring meta tools (`skill-designer`, `skill-integration-tester`); all of `alpaca/broker-api/*` (money movement).
+- Which skills need which key: see [docs/LOCAL_SETUP.md](docs/LOCAL_SETUP.md#api-keys-by-skill) (keyword-scan based, verify in each `SKILL.md`).
 - Env keys skills read: `FMP_API_KEY`, `FINVIZ_API_KEY`, `ALPACA_API_KEY`, `ALPACA_SECRET_KEY`. Never write them to files.
 
 Updating a vendored copy:

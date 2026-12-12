@@ -45,6 +45,34 @@ Not configured on purpose: the live endpoint `https://api.alpaca.markets/mcp` an
 Known issue: in the options repo (`vedcraft/options-trading-agent`) the Alpaca MCP returned 401 with the keys used there; that repo's Python `.env` path works. If you see 401 here, re-check you are using paper keys, then fall back to `scripts/check-alpaca-paper.sh` to isolate keys from MCP.
 Never commit keys. Use environment variables or a secret store only.
 
+## API keys by skill
+Generated from a keyword scan of the exposed skills' files (`grep` for env var names), **not** by running them. Which key is required vs. optional varies per skill; each `SKILL.md` is authoritative. Free tiers have daily call limits, so FMP-heavy skills (screeners over many tickers) can hit them.
+
+| Env var | Service | Skills that mention it |
+| --- | --- | --- |
+| `FMP_API_KEY` | Financial Modeling Prep (free tier, limited calls/day) | canslim-screener, cot-contrarian-detector, downtrend-duration-analyzer, earnings-calendar, earnings-trade-analyzer, economic-calendar-fetcher, exposure-coach, ftd-detector, ibd-distribution-day-monitor, institutional-flow-tracker, kanchi-dividend-sop, macro-regime-detector, market-top-detector, news-reaction-failure-analyzer, pead-screener, signal-postmortem, stockbee-* (5 skills), technical-analyst, us-undervalued-growth-screener, vcp-screener, plus the three below, trading-skills-navigator and options-strategy-advisor (opt-in plugin) |
+| `FINVIZ_API_KEY` | Finviz Elite (paid) | theme-detector, value-dividend-screener (recommended, not required; falls back to FMP-only), dividend-growth-pullback-screener, trading-skills-navigator |
+| `ALPACA_API_KEY`, `ALPACA_SECRET_KEY` | Alpaca **paper** keys | alpaca-paper-trading-cli and alpaca-paper-trading-mcp (opt-in, not linked by default), trading-skills-navigator, the Alpaca MCP server in `.mcp.json`. `alpaca-backtest` uses the Alpaca CLI; check its `SKILL.md` for how it authenticates |
+| none found | | the other ~32 skills, e.g. market-breadth-analyzer, uptrend-analyzer, sector-analyst, breadth-chart-analyst, us-market-bubble-detector, backtest-expert, exit-manager, volatility-target-sizer, scenario-analyzer, market-environment-analysis, market-news-analyst, us-stock-analysis |
+
+A skill with no key listed may still fetch public data, or use web search/fetch from Claude. Re-check with: `grep -rl FMP_API_KEY skills/tradermonty/*/SKILL.md`.
+
+### Setting keys (never in files, chat, or commits)
+macOS/Linux, current shell only:
+```bash
+export FMP_API_KEY=...        # paste at the prompt; avoid putting the value in shell history
+```
+To persist, add the export to a private file outside any repo (e.g. `~/.config/finx.env`, `chmod 600`) and `source` it before `claude`, or use your OS keychain / a secret manager.
+Windows PowerShell, current session only:
+```powershell
+$env:FMP_API_KEY = "..."
+```
+Windows, persistent for your user (new terminals only; restart `claude` after):
+```powershell
+[Environment]::SetEnvironmentVariable("FMP_API_KEY", "...", "User")
+```
+Set keys before launching `claude` from the repo root so skills and MCP servers inherit them. Use **paper** Alpaca keys only. Do not paste keys into chat with Claude.
+
 ## Using these skills from the options repo
 ```bash
 ~/path/to/stock-trading-learning-skills/scripts/sync-skills.sh ~/path/to/options-trading-agent   # add --with-paper for paper-order skills
