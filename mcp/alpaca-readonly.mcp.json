@@ -2,13 +2,19 @@
   "mcpServers": {
     "alpaca-data": {
       "command": "uvx",
-      "args": ["alpaca-mcp-server==2.4.1"],
+      "args": [
+        "alpaca-mcp-server==2.4.1"
+      ],
       "env": {
         "ALPACA_API_KEY": "${ALPACA_API_KEY}",
         "ALPACA_SECRET_KEY": "${ALPACA_SECRET_KEY}",
         "ALPACA_PAPER_TRADE": "true",
         "ALPACA_TOOLSETS": "stock-data,options-data"
       }
+    },
+    "alpaca-trading-paper": {
+      "type": "http",
+      "url": "https://paper-api.alpaca.markets/mcp"
     }
   }
 }

@@ -14,6 +14,18 @@ claude
 - Settings: `.claude/settings.json` denies Alpaca order tools by name.
 - The paper-order Alpaca skills are not linked by default.
 
+## Official Alpaca `alpaca-trading` plugin (paper only, project-scoped)
+Upstream: `alpacahq/agentic` (marketplace `alpaca-plugins`). The plugin is only a manifest that registers **two** OAuth MCP servers: live (`api.alpaca.markets/mcp`) and paper (`paper-api.alpaca.markets/mcp`). It has no skills and no way to omit the live server, so we do **not** install the plugin. `.mcp.json` instead carries only the paper endpoint (Alpaca's documented manual config), and `.claude/settings.json` denies the live server, the plugin-namespaced servers, and order/write-style tools by name (tool names are unverified, since they sit behind OAuth: check `/mcp`).
+
+Local steps (nothing global):
+```bash
+cd stock-trading-learning-skills
+export ALPACA_API_KEY=... ALPACA_SECRET_KEY=...   # PAPER keys only
+scripts/check-alpaca-paper.sh                     # read-only: GET /v2/account + /v2/clock on the paper host
+claude                                            # approve project MCP servers, then /mcp -> alpaca-trading-paper -> Authenticate
+```
+In `/mcp`, authenticate with your **paper** account only, and confirm no live server is listed.
+
 ## Use from your options repo (still project-scoped)
 Symlinks into that repo's own `.claude/skills` (not global):
 ```bash
