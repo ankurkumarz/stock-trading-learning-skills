@@ -62,3 +62,11 @@ git clone https://github.com/ankurkumarz/stock-trading-learning-skills ~/skills-
 
 ## Rules
 Paper only. Any order needs a position-sizer pass, gate GO, fresh circuit-breaker, and your approval of the exact order. Never commit keys. Updating vendored code = re-copy from upstream and bump the commit in UPSTREAM.md.
+
+## CI
+`.github/workflows/ci.yml` runs on every PR and push to `main` (read-only token, no secrets, no deploy):
+- **validate**: `scripts/ci/check_repo.py` checks SKILL.md frontmatter/names, symlinks, marketplace + `.claude/skills` in sync with `build_marketplace.py`; `.mcp.json` pinned, paper-only, data toolsets only; order tools stay denied in `.claude/settings.json`; excluded skills never linked; workflows pinned by SHA; static scan of exposed skills' code (eval/exec, shell exec, pipe-to-shell, runtime installs, `~/.claude` writes, order placement, unexpected hosts) against `.github/security/scan-baseline.json`.
+- **lint**: ruff (errors only) + shellcheck on `scripts/`, actionlint on workflows.
+- **secrets**: gitleaks (pinned, checksum-verified) over history and tree; reviewed false positives in `.gitleaks.toml`.
+- **skill-scan** (`skill-scan.yml`): NVIDIA SkillSpector via `NPJigaK/skillspector-action` (SHA-pinned, static mode, changed skills only, fails on critical, SARIF to the Security tab). Complements the custom scan above.
+Run locally: `python3 -I scripts/ci/check_repo.py all`. After deliberately reviewing a new vendored skill/update, refresh the baseline: `python3 -I scripts/ci/check_repo.py scan --update-baseline` and commit it (the diff is the review).
