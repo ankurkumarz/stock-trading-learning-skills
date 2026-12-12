@@ -69,4 +69,5 @@ Paper only. Any order needs a position-sizer pass, gate GO, fresh circuit-breake
 - **lint**: ruff (errors only) + shellcheck on `scripts/`, actionlint on workflows.
 - **secrets**: gitleaks (pinned, checksum-verified) over history and tree; reviewed false positives in `.gitleaks.toml`.
 - **skill-scan** (`skill-scan.yml`): NVIDIA SkillSpector via `NPJigaK/skillspector-action` (SHA-pinned, static mode, changed skills only, fails on critical, SARIF to the Security tab). Complements the custom scan above.
+- **cisco-skill-scan** (`cisco-skill-scan.yml`): Cisco `cisco-ai-skill-scanner` 2.3.3 (pinned, static analyzers, no LLM/secrets) over `skills/`, SARIF to the Security tab. Report-only until vendored findings are triaged; add `--fail-on-severity` to gate.
 Run locally: `python3 -I scripts/ci/check_repo.py all`. After deliberately reviewing a new vendored skill/update, refresh the baseline: `python3 -I scripts/ci/check_repo.py scan --update-baseline` and commit it (the diff is the review).

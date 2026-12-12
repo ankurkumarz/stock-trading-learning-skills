@@ -1,0 +1,53 @@
+name: Cisco Skill Scanner
+
+on:
+  pull_request:
+    paths:
+      - 'skills/**'
+      - '**/SKILL.md'
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: cisco-skill-scan-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  scan:
+    name: Cisco skill-scanner (static)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    permissions:
+      contents: read
+      security-events: write # upload SARIF to the Security tab
+    env:
+      SCANNER_VERSION: "2.3.3"
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+      - name: Install cisco-ai-skill-scanner (pinned)
+        run: python -m pip install --disable-pip-version-check "cisco-ai-skill-scanner==${SCANNER_VERSION}"
+      # Static analyzers only: no LLM judge, so no API key or secrets are needed.
+      # REPORT-ONLY for now: vendored skills have known high/critical findings that need
+      # triage. To gate, add `--fail-on-severity critical` (or high) to the command below.
+      - name: Scan vendored skills
+        run: |
+          skill-scanner scan-all skills --recursive --policy balanced \
+            --format sarif --output-sarif skill-scanner.sarif \
+            --format markdown --output-markdown skill-scanner.md
+          cat skill-scanner.md >> "$GITHUB_STEP_SUMMARY"
+      - name: Upload SARIF to Code Scanning
+        # Fork PRs have a read-only token, so skip the upload there.
+        if: ${{ !cancelled() && github.event.pull_request.head.repo.fork != true }}
+        uses: github/codeql-action/upload-sarif@819595899d1cfe1cc8699600736abce75d59edb3 # v4.39.6
+        with:
+          sarif_file: skill-scanner.sarif
+          category: cisco-skill-scanner
