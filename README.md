@@ -9,7 +9,7 @@ git clone https://github.com/ankurkumarz/stock-trading-learning-skills && cd sto
 export ALPACA_API_KEY=... ALPACA_SECRET_KEY=...   # paper keys, optional, only for the MCP data server
 claude
 ```
-- Skills: committed symlinks in `.claude/skills/` (61 vetted skills; regenerate with `python3 scripts/build_marketplace.py`).
+- Skills: committed symlinks in `.claude/skills/`, all named `finx-<skill>` so typing `/finx` lists them (61 vetted skills; regenerate with `python3 scripts/build_marketplace.py`).
 - MCP: `.mcp.json` (Alpaca data tools, paper, pinned). Claude Code asks you to approve project MCP servers on first launch.
 - Settings: `.claude/settings.json` denies Alpaca order tools by name.
 - The paper-order Alpaca skills are not linked by default.
@@ -31,7 +31,7 @@ Symlinks into that repo's own `.claude/skills` (not global):
 ```bash
 ~/path/to/stock-trading-learning-skills/scripts/sync-skills.sh ~/sandbox/github/options-trading-agent
 ```
-(`--with-paper` adds the paper-order skills.) Your repo's `options-wheel` skill is untouched. Add `.claude/skills/` symlinks to that repo's `.gitignore` if you don't want them committed. For MCP there, copy `.mcp.json` into it.
+(`--with-paper` adds the paper-order skills.) Links are named `finx-<skill>` (the link name is the slash-menu name; upstream files are untouched). Your repo's `options-wheel` skill is untouched. Add `.claude/skills/` symlinks to that repo's `.gitignore` if you don't want them committed. For MCP there, copy `.mcp.json` into it.
 
 ## Plugin marketplace (optional)
 Only if you want plugin install: use project scope explicitly, since the default is user (global) scope:

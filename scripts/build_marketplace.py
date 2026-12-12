@@ -74,5 +74,6 @@ for pl in m["plugins"]:
     for p in pl["skills"]:
         name = Path(p).name
         name = "alpaca-" + name if "/alpaca/" in p else name
+        name = "finx-" + name  # slash-menu name = link name; type /finx to list all
         os.symlink(os.path.join("..", "..", p[2:]), link_dir / name)
 print("linked", len(list(link_dir.iterdir())))

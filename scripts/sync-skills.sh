@@ -13,7 +13,9 @@ m = json.load(open(f"{here}/.claude-plugin/marketplace.json"))
 for pl in m["plugins"]:
     if pl["name"] == "finx-alpaca-paper" and flag != "--with-paper": continue
     for p in pl["skills"]:
-        src = os.path.join(here, p); link = os.path.join(dest, os.path.basename(p))
+        src = os.path.join(here, p); b = os.path.basename(p)
+        b = "alpaca-" + b if "/alpaca/" in p else b
+        link = os.path.join(dest, "finx-" + b)
         if os.path.lexists(link) and not os.path.islink(link):
             print("skip (exists, not a link):", link); continue
         if os.path.islink(link): os.remove(link)
