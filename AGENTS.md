@@ -55,7 +55,7 @@ Workflows (`.github/workflows/`, read-only tokens, no secrets, actions pinned by
 - `ci.yml`: `validate` (`check_repo.py` structure, policy, actions, scan; tree must be clean after generators), `lint` (ruff errors only, shellcheck, actionlint), `secrets` (gitleaks, checksum-verified).
 - `skill-scan.yml`: NVIDIA SkillSpector, static mode, changed skills only, fails on critical.
 Run locally before pushing: `python3 -I scripts/ci/check_repo.py all`, plus `shellcheck scripts/*.sh` if available.
-Known state: on `main`, `validate` fails the policy step because `.mcp.json` includes `alpaca-trading-paper` (HTTP, OAuth) while the check requires exactly `alpaca-data`. Do not "fix" it by loosening the check or deleting the paper server without the user's decision. Raise it instead.
+The policy check allows `alpaca-data` plus, optionally, `alpaca-trading-paper` only if it is exactly the HTTP paper endpoint (no env, headers or other URL). Do not loosen it further.
 Run a secret scan before every commit. Never skip or quarantine a check to get green.
 
 ## Conventions for adding or changing skills
