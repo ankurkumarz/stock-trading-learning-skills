@@ -1,0 +1,27 @@
+{
+  "permissions": {
+    "deny": [
+      "mcp__alpaca-data__place_*",
+      "mcp__alpaca-data__cancel_*",
+      "mcp__alpaca-data__replace_*",
+      "mcp__alpaca-data__close_*",
+      "mcp__alpaca-data__exercise_*",
+      "mcp__alpaca-trading-paper__place_*",
+      "mcp__alpaca-trading-paper__cancel_*",
+      "mcp__alpaca-trading-paper__replace_*",
+      "mcp__alpaca-trading-paper__close_*",
+      "mcp__alpaca-trading-paper__exercise_*",
+      "mcp__alpaca-trading-paper__create_*",
+      "mcp__alpaca-trading-paper__update_*",
+      "mcp__alpaca-trading-paper__delete_*",
+      "mcp__alpaca-trading-paper__submit_*",
+      "mcp__alpaca-trading-paper__set_*",
+      "mcp__alpaca-trading-paper__add_*",
+      "mcp__alpaca-trading-paper__remove_*",
+      "mcp__alpaca-trading-paper__do_not_exercise_*",
+      "mcp__alpaca-trading__*",
+      "mcp__plugin_alpaca-trading_alpaca-trading__*",
+      "mcp__plugin_alpaca-trading_alpaca-trading-paper__place_*"
+    ]
+  }
+}

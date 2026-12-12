@@ -1,0 +1,64 @@
+# stock-trading-learning-skills
+
+Vendored third-party trading skills (tradermonty, alpacahq) packaged for Claude Code. **Paper trading only. Educational tooling, not investment advice.**
+
+## Project-scoped by design (no global install)
+Launch Claude Code **from this repo** and everything loads at project scope; nothing is written to `~/.claude`:
+```bash
+git clone https://github.com/ankurkumarz/stock-trading-learning-skills && cd stock-trading-learning-skills
+export ALPACA_API_KEY=... ALPACA_SECRET_KEY=...   # paper keys, optional, only for the MCP data server
+claude
+```
+- Skills: committed symlinks in `.claude/skills/` (61 vetted skills; regenerate with `python3 scripts/build_marketplace.py`).
+- MCP: `.mcp.json` (Alpaca data tools, paper, pinned). Claude Code asks you to approve project MCP servers on first launch.
+- Settings: `.claude/settings.json` denies Alpaca order tools by name.
+- The paper-order Alpaca skills are not linked by default.
+
+## Official Alpaca `alpaca-trading` plugin (paper only, project-scoped)
+Upstream: `alpacahq/agentic` (marketplace `alpaca-plugins`). The plugin is only a manifest that registers **two** OAuth MCP servers: live (`api.alpaca.markets/mcp`) and paper (`paper-api.alpaca.markets/mcp`). It has no skills and no way to omit the live server, so we do **not** install the plugin. `.mcp.json` instead carries only the paper endpoint (Alpaca's documented manual config), and `.claude/settings.json` denies the live server, the plugin-namespaced servers, and order/write-style tools by name (tool names are unverified, since they sit behind OAuth: check `/mcp`).
+
+Local steps (nothing global):
+```bash
+cd stock-trading-learning-skills
+export ALPACA_API_KEY=... ALPACA_SECRET_KEY=...   # PAPER keys only
+scripts/check-alpaca-paper.sh                     # read-only: GET /v2/account + /v2/clock on the paper host
+claude                                            # approve project MCP servers, then /mcp -> alpaca-trading-paper -> Authenticate
+```
+In `/mcp`, authenticate with your **paper** account only, and confirm no live server is listed.
+
+## Use from your options repo (still project-scoped)
+Symlinks into that repo's own `.claude/skills` (not global):
+```bash
+~/path/to/stock-trading-learning-skills/scripts/sync-skills.sh ~/sandbox/github/options-trading-agent
+```
+(`--with-paper` adds the paper-order skills.) Your repo's `options-wheel` skill is untouched. Add `.claude/skills/` symlinks to that repo's `.gitignore` if you don't want them committed. For MCP there, copy `.mcp.json` into it.
+
+## Plugin marketplace (optional)
+Only if you want plugin install: use project scope explicitly, since the default is user (global) scope:
+```
+/plugin marketplace add ankurkumarz/stock-trading-learning-skills --scope project
+/plugin install finx-research@finx --scope project
+```
+(Unverified in a live local session; if flags differ, use `/plugin` menu and pick "project".)
+
+Plugins:
+| Plugin | What | Orders? |
+| --- | --- | --- |
+| `finx-research` | 59 vetted tradermonty skills + Alpaca backtest | No |
+| `finx-options` | options-strategy-advisor (theoretical pricing/Greeks/P&L) | No |
+| `finx-alpaca-paper` | Alpaca paper-trading skills | **Yes, paper only. Opt-in, not installed above.** |
+
+Excluded on purpose (shorting, futures/crypto/FX, broker keys, dynamic code exec, same-name overlap with FinX gates, Alpaca Broker API): see `scripts/build_marketplace.py` and `skills/*/UPSTREAM.md`.
+
+### No-plugin alternative
+```bash
+git clone https://github.com/ankurkumarz/stock-trading-learning-skills ~/skills-repo
+~/skills-repo/scripts/sync-skills.sh ~/sandbox/github/options-trading-agent   # symlinks into .claude/skills
+```
+(Add `--with-paper` to include the paper-order skills.) Your repo's own `options-wheel` skill is untouched.
+
+## MCP
+`.mcp.json` is pinned to `alpaca-mcp-server==2.4.1` with `stock-data,options-data` toolsets and paper mode; after `/mcp`, check the tool list has no order tools (toolset names are from upstream docs, unverified). Your options repo's notes say the Alpaca MCP returned 401 with your creds there; its Python `.env` path is the working one. Keys come from env only, never committed.
+
+## Rules
+Paper only. Any order needs a position-sizer pass, gate GO, fresh circuit-breaker, and your approval of the exact order. Never commit keys. Updating vendored code = re-copy from upstream and bump the commit in UPSTREAM.md.
