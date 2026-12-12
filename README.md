@@ -81,3 +81,27 @@ powershell -ExecutionPolicy Bypass -File scripts\sync-skills.ps1
 ```
 
 This swaps the links for directory junctions (project-local, nothing global). Re-run it after each `git pull`, then restart `claude` from the repo root and type `/finx`. Add `-WithPaper` only to also link the paper-order skills. `git pull` may complain about those paths; run `git update-index --no-skip-worktree -- .claude/skills` first, pull, then re-run the script.
+
+## API keys (which skills need what)
+
+Found by searching each skill's files for key names, not by running them. A mention may mean optional, so check the skill's own SKILL.md. Never put keys in files, chat or commits; use environment variables only.
+
+| Needs | Skills (without the `finx-` prefix) |
+|---|---|
+| No key mentioned | market-breadth-analyzer, uptrend-analyzer, sector-analyst, breadth-chart-analyst, us-market-bubble-detector, backtest-expert, exit-manager, volatility-target-sizer, scenario-analyzer, market-environment-analysis, market-news-analyst, us-stock-analysis, technical-analyst*, trade-hypothesis-ideator, trade-performance-coach, stanley-druckenmiller-investment, edge-* (except edge-candidate-agent inputs), residual-edge-analyzer, weekly-performance-digest, dividend-growth-ranker, data-quality-checker |
+| `FMP_API_KEY` (Financial Modeling Prep, free tier is rate-limited) | vcp-screener, canslim-screener, ftd-detector, market-top-detector, macro-regime-detector, earnings-calendar, earnings-trade-analyzer, economic-calendar-fetcher, pead-screener, exposure-coach, institutional-flow-tracker, options-strategy-advisor, signal-postmortem, strategy-pivot-designer, cot-contrarian-detector, news-reaction-failure-analyzer, ibd-distribution-day-monitor, kanchi-dividend-sop, downtrend-duration-analyzer, us-undervalued-growth-screener, stockbee-* (all five) |
+| `FINVIZ_API_KEY` (Finviz Elite, paid) | theme-detector, value-dividend-screener, dividend-growth-pullback-screener (also FMP) |
+| `ALPACA_API_KEY` + `ALPACA_SECRET_KEY` (paper keys only) | alpaca-backtest, trading-skills-navigator (optional) |
+
+\* technical-analyst mentions FMP; it can work from chart images.
+
+Set a key for the current session only:
+
+```powershell
+$env:FMP_API_KEY = "your-key"   # Windows PowerShell; then start claude from the same window
+```
+```bash
+export FMP_API_KEY="your-key"   # macOS/Linux
+```
+
+For a permanent Windows setting use `setx FMP_API_KEY "your-key"` and open a new terminal. Start with the no-key skills; add FMP for the VCP/FTD/market-top set.
