@@ -1,0 +1,40 @@
+name: Scan AI Agent Skills
+
+on:
+  pull_request:
+    paths:
+      - 'skills/**'
+      - '**/SKILL.md'
+      - '.claude/skills/**'
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: skill-scan-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  skill-scan:
+    name: SkillSpector (NVIDIA)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    permissions:
+      contents: read
+      security-events: write # upload SARIF to the Security tab
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0 # changed-only needs the PR base commit
+          persist-credentials: false
+      - name: Run SkillSpector (static mode, no LLM, no secrets)
+        uses: NPJigaK/skillspector-action@96214f732dafd5018fc68b3b2a5c6fa30a8cff04 # v1.2.1
+        with:
+          path: .
+          changed-only: true
+          fail-on: critical # none | high | critical
+          # Fork PRs get a read-only token, so SARIF upload would fail there.
+          upload-sarif: ${{ github.event.pull_request.head.repo.fork != true }}

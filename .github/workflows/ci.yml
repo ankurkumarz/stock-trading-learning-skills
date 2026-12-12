@@ -1,0 +1,86 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+# Read-only, no secrets, no deploys.
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  PYTHONDONTWRITEBYTECODE: "1"
+
+jobs:
+  validate:
+    name: Skills structure, policy, supply chain
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+      - name: Structure (SKILL.md, symlinks, marketplace in sync)
+        run: python3 -I scripts/ci/check_repo.py structure
+      - name: Policy (paper-only pinned MCP, orders denied, excluded skills not linked)
+        run: python3 -I scripts/ci/check_repo.py policy
+      - name: Actions supply chain (SHA pins, read-only perms, Dependabot)
+        run: python3 -I scripts/ci/check_repo.py actions
+      - name: Static scan of exposed skills vs reviewed baseline
+        run: python3 -I scripts/ci/check_repo.py scan
+      - name: Tree is clean (generator output matches commit)
+        run: git diff --exit-code && test -z "$(git status --porcelain)"
+
+  lint:
+    name: Lint scripts and workflows
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+      - name: Install linters (pinned)
+        run: python -m pip install --disable-pip-version-check ruff==0.17.7 actionlint-py==1.7.12.25
+      # Only our own code. Vendored upstream skills are not reformatted/linted here.
+      - name: ruff (repo scripts)
+        run: ruff check --isolated --no-cache --select E9,F,B scripts/
+      - name: shellcheck (repo scripts)
+        run: shellcheck scripts/*.sh
+      - name: actionlint
+        run: actionlint -color
+
+  secrets:
+    name: Secret scan (gitleaks)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Install gitleaks v8.30.1 (checksum-verified)
+        env:
+          GITLEAKS_VERSION: "8.30.1"
+          GITLEAKS_SHA256: 551f6fc83ea457d62a0d98237cbad105af8d557003051f41f3e7ca7b3f2470eb
+        run: |
+          set -euo pipefail
+          f="gitleaks_${GITLEAKS_VERSION}_linux_x64.tar.gz"
+          curl -sSfL -o "$RUNNER_TEMP/$f" "https://github.com/gitleaks/gitleaks/releases/download/v${GITLEAKS_VERSION}/$f"
+          echo "${GITLEAKS_SHA256}  $RUNNER_TEMP/$f" | sha256sum -c -
+          tar -xzf "$RUNNER_TEMP/$f" -C "$RUNNER_TEMP" gitleaks
+      - name: Scan history and working tree
+        run: |
+          "$RUNNER_TEMP/gitleaks" git --redact --no-banner -c .gitleaks.toml .
+          "$RUNNER_TEMP/gitleaks" dir --redact --no-banner -c .gitleaks.toml .

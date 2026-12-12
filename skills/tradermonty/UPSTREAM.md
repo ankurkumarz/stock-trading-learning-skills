@@ -13,3 +13,5 @@ Third-party code. Treat all of it as untrusted until reviewed. Educational tooli
 - Dividend-income oriented (`kanchi-*`, `value-dividend-screener`, `dividend-growth-*`): income framing, not a quota.
 - Dynamic execution: `trader-memory-core` (exec of its own fragment files), `edge-hint-extractor` (runs a user-supplied --llm-ideas-cmd), `skill-idea-miner`/`dual-axis-skill-reviewer` (spawn claude CLI), `finviz-screener` (opens browser).
 - Env keys read: FMP_API_KEY, FINVIZ_API_KEY, ALPACA_*, FXMACRODATA_API_KEY. Provide via env only.
+
+See also ../alpaca/UPSTREAM.md. Which skills are actually exposed is decided by scripts/build_marketplace.py (EXCLUDE list).

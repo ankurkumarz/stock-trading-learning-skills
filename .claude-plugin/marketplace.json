@@ -1,0 +1,99 @@
+{
+  "name": "finx",
+  "owner": {
+    "name": "ankurkumarz"
+  },
+  "metadata": {
+    "description": "FinX trading-research skills (paper trading only, educational, not investment advice)."
+  },
+  "plugins": [
+    {
+      "name": "finx-research",
+      "source": "./",
+      "strict": false,
+      "description": "59 vetted tradermonty research/screening/analysis skills. No order placement.",
+      "skills": [
+        "./skills/tradermonty/backtest-expert",
+        "./skills/tradermonty/breadth-chart-analyst",
+        "./skills/tradermonty/breakout-trade-planner",
+        "./skills/tradermonty/canslim-screener",
+        "./skills/tradermonty/contrarian-setup-gate",
+        "./skills/tradermonty/cot-contrarian-detector",
+        "./skills/tradermonty/data-quality-checker",
+        "./skills/tradermonty/dividend-growth-pullback-screener",
+        "./skills/tradermonty/dividend-growth-ranker",
+        "./skills/tradermonty/downtrend-duration-analyzer",
+        "./skills/tradermonty/earnings-calendar",
+        "./skills/tradermonty/earnings-trade-analyzer",
+        "./skills/tradermonty/economic-calendar-fetcher",
+        "./skills/tradermonty/edge-candidate-agent",
+        "./skills/tradermonty/edge-concept-synthesizer",
+        "./skills/tradermonty/edge-pipeline-orchestrator",
+        "./skills/tradermonty/edge-signal-aggregator",
+        "./skills/tradermonty/edge-strategy-designer",
+        "./skills/tradermonty/edge-strategy-reviewer",
+        "./skills/tradermonty/exit-manager",
+        "./skills/tradermonty/exposure-coach",
+        "./skills/tradermonty/ftd-detector",
+        "./skills/tradermonty/ibd-distribution-day-monitor",
+        "./skills/tradermonty/institutional-flow-tracker",
+        "./skills/tradermonty/kanchi-dividend-review-monitor",
+        "./skills/tradermonty/kanchi-dividend-sop",
+        "./skills/tradermonty/kanchi-dividend-us-tax-accounting",
+        "./skills/tradermonty/macro-regime-detector",
+        "./skills/tradermonty/manifoldbt-backtester",
+        "./skills/tradermonty/market-breadth-analyzer",
+        "./skills/tradermonty/market-environment-analysis",
+        "./skills/tradermonty/market-news-analyst",
+        "./skills/tradermonty/market-top-detector",
+        "./skills/tradermonty/news-reaction-failure-analyzer",
+        "./skills/tradermonty/pead-screener",
+        "./skills/tradermonty/residual-edge-analyzer",
+        "./skills/tradermonty/scenario-analyzer",
+        "./skills/tradermonty/sector-analyst",
+        "./skills/tradermonty/signal-postmortem",
+        "./skills/tradermonty/stanley-druckenmiller-investment",
+        "./skills/tradermonty/stockbee-20pct-study",
+        "./skills/tradermonty/stockbee-episodic-pivot-analyzer",
+        "./skills/tradermonty/stockbee-exhaustion-hammer-screener",
+        "./skills/tradermonty/stockbee-momentum-burst-screener",
+        "./skills/tradermonty/stockbee-setup-fluency-trainer",
+        "./skills/tradermonty/strategy-pivot-designer",
+        "./skills/tradermonty/technical-analyst",
+        "./skills/tradermonty/theme-detector",
+        "./skills/tradermonty/trade-hypothesis-ideator",
+        "./skills/tradermonty/trade-performance-coach",
+        "./skills/tradermonty/trading-skills-navigator",
+        "./skills/tradermonty/uptrend-analyzer",
+        "./skills/tradermonty/us-market-bubble-detector",
+        "./skills/tradermonty/us-stock-analysis",
+        "./skills/tradermonty/us-undervalued-growth-screener",
+        "./skills/tradermonty/value-dividend-screener",
+        "./skills/tradermonty/vcp-screener",
+        "./skills/tradermonty/volatility-target-sizer",
+        "./skills/tradermonty/weekly-performance-digest",
+        "./skills/alpaca/trading-api/backtest"
+      ]
+    },
+    {
+      "name": "finx-options",
+      "source": "./",
+      "strict": false,
+      "description": "Options strategy analysis (theoretical pricing/Greeks/P&L). Analysis only, no orders.",
+      "skills": [
+        "./skills/tradermonty/options-strategy-advisor"
+      ]
+    },
+    {
+      "name": "finx-alpaca-paper",
+      "source": "./",
+      "strict": false,
+      "description": "Alpaca paper-trading skills. THEY CAN SUBMIT PAPER ORDERS: opt-in only; every order needs your explicit approval. Paper endpoint only.",
+      "skills": [
+        "./skills/alpaca/trading-api/paper-trading",
+        "./skills/alpaca/trading-api/paper-trading-cli",
+        "./skills/alpaca/trading-api/paper-trading-mcp"
+      ]
+    }
+  ]
+}
