@@ -130,9 +130,15 @@ def check_windows_script() -> None:
 def check_policy() -> None:
     mcp = json.loads((ROOT / ".mcp.json").read_text())
     servers = mcp.get("mcpServers", {})
-    if set(servers) != {"alpaca-data"}:
-        err(f".mcp.json servers must be exactly ['alpaca-data'], got {sorted(servers)}")
+    paper = servers.get("alpaca-trading-paper")
+    if set(servers) - {"alpaca-data", "alpaca-trading-paper"} or "alpaca-data" not in servers:
+        err(f".mcp.json servers must be 'alpaca-data' (+ optional 'alpaca-trading-paper'), got {sorted(servers)}")
+    # The hosted paper server is OAuth over HTTP: pin it to the exact paper URL, no env/headers/secrets.
+    if paper is not None and paper != {"type": "http", "url": "https://paper-api.alpaca.markets/mcp"}:
+        err(f".mcp.json alpaca-trading-paper must be exactly the paper HTTP endpoint, got {paper!r}")
     for name, s in servers.items():
+        if name == "alpaca-trading-paper":
+            continue
         args = s.get("args", [])
         cmd = s.get("command")
         if cmd not in ("uvx", "npx"):
