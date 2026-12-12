@@ -116,6 +116,17 @@ def check_structure() -> None:
 
 
 # ------------------------------------------------------------------- policy
+def check_windows_script() -> None:
+    ps = ROOT / "scripts/sync-skills.ps1"
+    if not ps.is_file():
+        err("scripts/sync-skills.ps1 missing (Windows fallback for symlinks)")
+        return
+    t = ps.read_text()
+    for tok in ('"finx-$leaf"', '"alpaca-$leaf"', "finx-alpaca-paper", "-WithPaper", "Junction"):
+        if tok not in t:
+            err(f"sync-skills.ps1 must keep naming/exclusion rule of build_marketplace.py: missing {tok}")
+
+
 def check_policy() -> None:
     mcp = json.loads((ROOT / ".mcp.json").read_text())
     servers = mcp.get("mcpServers", {})
@@ -279,6 +290,7 @@ def main() -> int:
         check_structure()
     if cmd in ("policy", "all"):
         check_policy()
+        check_windows_script()
     if cmd in ("actions", "all"):
         check_actions()
     if cmd in ("scan", "all"):
