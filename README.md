@@ -2,21 +2,32 @@
 
 Vendored third-party trading skills (tradermonty, alpacahq) packaged for Claude Code. **Paper trading only. Educational tooling, not investment advice.**
 
-## Use from your options repo (local Claude Code)
-
-One-time, from your options repo folder:
-
+## Project-scoped by design (no global install)
+Launch Claude Code **from this repo** and everything loads at project scope; nothing is written to `~/.claude`:
 ```bash
-cd ~/sandbox/github/options-trading-agent
+git clone https://github.com/ankurkumarz/stock-trading-learning-skills && cd stock-trading-learning-skills
+export ALPACA_API_KEY=... ALPACA_SECRET_KEY=...   # paper keys, optional, only for the MCP data server
 claude
 ```
-then inside Claude Code:
+- Skills: committed symlinks in `.claude/skills/` (61 vetted skills; regenerate with `python3 scripts/build_marketplace.py`).
+- MCP: `.mcp.json` (Alpaca data tools, paper, pinned). Claude Code asks you to approve project MCP servers on first launch.
+- Settings: `.claude/settings.json` denies Alpaca order tools by name.
+- The paper-order Alpaca skills are not linked by default.
+
+## Use from your options repo (still project-scoped)
+Symlinks into that repo's own `.claude/skills` (not global):
+```bash
+~/path/to/stock-trading-learning-skills/scripts/sync-skills.sh ~/sandbox/github/options-trading-agent
 ```
-/plugin marketplace add ankurkumarz/stock-trading-learning-skills
-/plugin install finx-research@finx
-/plugin install finx-options@finx
+(`--with-paper` adds the paper-order skills.) Your repo's `options-wheel` skill is untouched. Add `.claude/skills/` symlinks to that repo's `.gitignore` if you don't want them committed. For MCP there, copy `.mcp.json` into it.
+
+## Plugin marketplace (optional)
+Only if you want plugin install: use project scope explicitly, since the default is user (global) scope:
 ```
-Restart / `/reload-plugins`, then `/skills` should list them. Update later with `/plugin marketplace update finx`.
+/plugin marketplace add ankurkumarz/stock-trading-learning-skills --scope project
+/plugin install finx-research@finx --scope project
+```
+(Unverified in a live local session; if flags differ, use `/plugin` menu and pick "project".)
 
 Plugins:
 | Plugin | What | Orders? |
@@ -34,14 +45,8 @@ git clone https://github.com/ankurkumarz/stock-trading-learning-skills ~/skills-
 ```
 (Add `--with-paper` to include the paper-order skills.) Your repo's own `options-wheel` skill is untouched.
 
-## MCP (optional, market data only)
-Not auto-enabled; plugins here ship no MCP servers. To add Alpaca data tools to your options repo:
-```bash
-export ALPACA_API_KEY=...        # paper keys, in your shell/secret store, never committed
-export ALPACA_SECRET_KEY=...
-cp mcp/alpaca-readonly.mcp.json ~/sandbox/github/options-trading-agent/.mcp.json
-```
-Then merge `mcp/settings.deny-orders.json` into that repo's `.claude/settings.json` (blocks order tools by name). The server version is pinned (`2.4.1`) and limited to `stock-data,options-data` toolsets; after `/mcp`, check the actual tool list and confirm no order tools appear (toolset names are from upstream docs, not verified here). Note: your options repo's notes say the Alpaca MCP returned 401 with your creds there; its Python `.env` path is the working one.
+## MCP
+`.mcp.json` is pinned to `alpaca-mcp-server==2.4.1` with `stock-data,options-data` toolsets and paper mode; after `/mcp`, check the tool list has no order tools (toolset names are from upstream docs, unverified). Your options repo's notes say the Alpaca MCP returned 401 with your creds there; its Python `.env` path is the working one. Keys come from env only, never committed.
 
 ## Rules
 Paper only. Any order needs a position-sizer pass, gate GO, fresh circuit-breaker, and your approval of the exact order. Never commit keys. Updating vendored code = re-copy from upstream and bump the commit in UPSTREAM.md.

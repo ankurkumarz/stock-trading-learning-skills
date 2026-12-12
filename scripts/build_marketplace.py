@@ -58,3 +58,21 @@ m = {
 out = ROOT / ".claude-plugin" / "marketplace.json"
 out.write_text(json.dumps(m, indent=2) + "\n")
 print(f"alpaca_research={len(ALPACA_RESEARCH)} alpaca_paper={len(ALPACA_PAPER)} core={len(core)} options={len(OPTIONS)} excluded={len(EXCLUDE)} total={len(all_skills)}")
+
+# Project-scoped links: <repo>/.claude/skills/<name> -> ../../skills/... (relative, committed).
+# Launching Claude Code from this repo loads these; nothing is written to ~/.claude.
+# Paper-order skills are NOT linked here; use scripts/sync-skills.sh --with-paper deliberately.
+import os
+link_dir = ROOT / ".claude" / "skills"
+link_dir.mkdir(parents=True, exist_ok=True)
+for old in link_dir.iterdir():
+    if old.is_symlink():
+        old.unlink()
+for pl in m["plugins"]:
+    if pl["name"] == "finx-alpaca-paper":
+        continue
+    for p in pl["skills"]:
+        name = Path(p).name
+        name = "alpaca-" + name if "/alpaca/" in p else name
+        os.symlink(os.path.join("..", "..", p[2:]), link_dir / name)
+print("linked", len(list(link_dir.iterdir())))
