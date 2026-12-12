@@ -70,3 +70,14 @@ Paper only. Any order needs a position-sizer pass, gate GO, fresh circuit-breake
 - **secrets**: gitleaks (pinned, checksum-verified) over history and tree; reviewed false positives in `.gitleaks.toml`.
 - **skill-scan** (`skill-scan.yml`): NVIDIA SkillSpector via `NPJigaK/skillspector-action` (SHA-pinned, static mode, changed skills only, fails on critical, SARIF to the Security tab). Complements the custom scan above.
 Run locally: `python3 -I scripts/ci/check_repo.py all`. After deliberately reviewing a new vendored skill/update, refresh the baseline: `python3 -I scripts/ci/check_repo.py scan --update-baseline` and commit it (the diff is the review).
+
+## Windows
+
+Git on Windows usually checks symlinks out as plain text files, so `.claude/skills/finx-*` looks empty to Claude Code. No Developer Mode needed; from the repo root in PowerShell:
+
+```powershell
+git pull
+powershell -ExecutionPolicy Bypass -File scripts\sync-skills.ps1
+```
+
+This swaps the links for directory junctions (project-local, nothing global). Re-run it after each `git pull`, then restart `claude` from the repo root and type `/finx`. Add `-WithPaper` only to also link the paper-order skills. `git pull` may complain about those paths; run `git update-index --no-skip-worktree -- .claude/skills` first, pull, then re-run the script.
