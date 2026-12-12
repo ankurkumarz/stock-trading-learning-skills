@@ -1,0 +1,17 @@
+# Extend the default ruleset; allowlist only reviewed false positives (test fixtures, cache keys, doc snippets).
+title = "finx gitleaks config"
+
+[extend]
+useDefault = true
+
+[[allowlists]]
+description = "Reviewed false positives (generic-api-key on non-secret strings); exact files only"
+targetRules = ["generic-api-key"]
+paths = [
+  '''^skills/tradermonty/downtrend-duration-analyzer/scripts/tests/test_generated_transport\.py$''',
+  '''^skills/tradermonty/pead-screener/scripts/tests/test_fmp_client_json_retry\.py$''',
+  '''^skills/tradermonty/theme-detector/scripts/calculators/lifecycle_calculator\.py$''',
+  '''^skills/tradermonty/trader-memory-core/SKILL\.md$''',
+  '''^skills/tradermonty/trader-memory-core/references/thesis_lifecycle\.md$''',
+  '''^skills/tradermonty/us-undervalued-growth-screener/scripts/tests/test_capability_cache\.py$''',
+]
