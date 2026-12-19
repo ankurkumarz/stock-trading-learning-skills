@@ -31,7 +31,7 @@ jobs:
           fetch-depth: 0 # changed-only needs the PR base commit
           persist-credentials: false
       - name: Run SkillSpector (static mode, no LLM, no secrets)
-        uses: NPJigaK/skillspector-action@96214f732dafd5018fc68b3b2a5c6fa30a8cff04 # v1.2.1
+        uses: NPJigaK/skillspector-action@61b1f515d05fc450d9221fecf12744f4cc7e2a6e # v1.2.2
         with:
           path: .
           changed-only: true
